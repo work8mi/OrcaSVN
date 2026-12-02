@@ -96,11 +96,15 @@ jobs:
         run: |
           docker exec archbuild bash -c '
             set -eux
-            pacman -Syu --noconfirm \
-              base-devel git gtk3 webkit2gtk-4.1 \
+            pacman -Syu --noconfirm --needed \
+              base-devel git gtk3 webkit2gtk-4.1 libayatana-appindicator \
               libxcb libxcursor libxi libxkbcommon libxkbcommon-x11 \
-              libxrandr libxtst patchelf wget xorg-server-xvfb \
+              libxrandr libxtst patchelf wget dbus xorg-server-xvfb \
               file strace bubblewrap
+            # Locate the webkit2gtk-4.1 helper directory for the aarch64 build.
+            WEBKIT2GTK_DIR=$(dirname "$(pacman -Ql webkit2gtk-4.1 | awk "\$2 ~ /WebKitWebProcess$/ {print \$2; exit}")")
+            test -n "$WEBKIT2GTK_DIR"
+            echo "WEBKIT2GTK_DIR=$WEBKIT2GTK_DIR"
             wget --retry-connrefused --tries=30 \
               https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/refs/heads/main/useful-tools/quick-sharun.sh \
               -O ./quick-sharun
@@ -110,7 +114,14 @@ jobs:
             export OUTPATH=/work/dist
             export OUTNAME=OrcaSVN-aarch64-UOS.AppImage
             export MAIN_BIN=OrcaSVN
+            export DEPLOY_GTK=1
+            export DEPLOY_WEBKIT2GTK=1
+            export WEBKIT2GTK_DIR
+            # Use host Mesa/GL drivers: Arch mesa is too new for the UOS 4.19 kernel DRM.
+            export USE_HOST_DRIVERS=1
             export GTK_FIX_NONSENSE=1
+            export STARTUPWMCLASS=OrcaSVN
+            export ADD_HOOKS="fix-namespaces.hook"
             ./quick-sharun /work/bundle-input/OrcaSVN
             ./quick-sharun --make-appimage
           '
