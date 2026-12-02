@@ -114,7 +114,7 @@ jobs:
             export DEPLOY_WEBKIT2GTK=1
             # Use host Mesa/GL drivers: Arch mesa is too new for the UOS 4.19 kernel DRM.
             export USE_HOST_DRIVERS=1
-            # Arch's libgallium links libLLVM (~100 MiB); allow it so the bundle
+            # The Arch libgallium links libLLVM (~100 MiB); allow it so the bundle
             # completes. USE_HOST_DRIVERS keeps it off the runtime path on UOS.
             export I_WANT_FAT_APPIMAGE=1
             export GTK_FIX_NONSENSE=1
